@@ -32,6 +32,7 @@ its ids are its own.
 |---|---|---|
 | POST | `/notes` | Adds a note, body `{"text": "..."}`, and answers 201 with it: `{"id": n, "text": "..."}` |
 | GET | `/notes` | Lists every note, in the order they were added: `{"notes": [...]}` |
+| DELETE | `/notes` | Removes every note and answers 204, also when there are none |
 | DELETE | `/notes/:id` | Removes a note and answers 204, or 404 with `{"error": "not found"}` when there is no such note |
 
 The text is trimmed of leading and trailing spaces, must not then be empty, and may be at most 500
