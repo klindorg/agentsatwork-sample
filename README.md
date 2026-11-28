@@ -33,10 +33,12 @@ its ids are its own.
 | POST | `/notes` | Adds a note, body `{"text": "..."}`, and answers 201 with it: `{"id": n, "text": "..."}` |
 | GET | `/notes` | Lists every note, in the order they were added: `{"notes": [...]}` |
 | DELETE | `/notes` | Removes every note and answers 204, also when there are none |
+| PATCH | `/notes/:id` | Changes a note's text, body `{"text": "..."}`, and answers 200 with the note, keeping its id and its place in the list, or 404 with `{"error": "not found"}` when there is no such note |
 | DELETE | `/notes/:id` | Removes a note and answers 204, or 404 with `{"error": "not found"}` when there is no such note |
 
 The text is trimmed of leading and trailing spaces, must not then be empty, and may be at most 500
-characters. Otherwise `POST /notes` answers 400 with an error and adds nothing.
+characters, for `POST /notes` and `PATCH /notes/:id` alike. Otherwise `POST /notes` answers 400 with an
+error and adds nothing, and `PATCH /notes/:id` answers 400 and leaves the note as it was.
 
 ## Working on it
 

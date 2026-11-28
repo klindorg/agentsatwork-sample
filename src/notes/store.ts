@@ -32,6 +32,19 @@ export class NoteStore {
     return [...this.notes.values()];
   }
 
+  /** One note, or undefined when there is no such note. */
+  get(id: number): Note | undefined {
+    return this.notes.get(id);
+  }
+
+  /** Change a note's text, keeping its id and its place. Returns the note, or undefined when there is no such note. */
+  changeText(id: number, text: string): Note | undefined {
+    if (!this.notes.has(id)) return undefined;
+    const note = { id, text };
+    this.notes.set(id, note);
+    return note;
+  }
+
   /** Remove a note. Returns whether there was one to remove. */
   remove(id: number): boolean {
     return this.notes.delete(id);

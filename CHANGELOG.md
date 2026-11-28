@@ -5,6 +5,7 @@ what it changes for someone who uses the API. CI checks that it did.
 
 ## Unreleased
 
+- `PATCH /notes/:id` with `{"text": "..."}` changes a note's text and answers 200 with the note. The note keeps its id and its place in `GET /notes`. The text is trimmed and checked as for `POST /notes`, and refused with the same 400 errors when it is empty, not text, or longer than 500 characters; the note is then left as it was. A note that does not exist answers 404 with `not found`, as `DELETE /notes/:id` does. Before, `PATCH /notes/:id` answered 404. (#41)
 - `DELETE /notes` removes every note at once and answers 204 with no body, also when there are no notes. Notes added afterwards get new ids; an id is never given out twice. `DELETE /notes/:id` is unchanged. Before, `DELETE /notes` answered 404. (#40)
 - No change to the API: `.agentsatwork.yml` tells AgentsAtWork how to run only the given test files, and which files are tests, for its proof that a job's tests check its change. (#35)
 - No change to the API: `.agentsatwork.yml` tells AgentsAtWork that its engineer runs the whole test suite once before it finishes a session. (#34)

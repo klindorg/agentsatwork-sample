@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { addNote } from '../../src/notes/features/add/add.ts';
 import { deleteNote } from '../../src/notes/features/delete/delete.ts';
+import { editNote } from '../../src/notes/features/edit/edit.ts';
 import { listNotes } from '../../src/notes/features/list/list.ts';
 import { NoteStore } from '../../src/notes/store.ts';
 import { startApp, startAppWith } from '../support.ts';
@@ -89,6 +90,35 @@ describe('the notes module, as the server serves it', () => {
     await call('DELETE', `/tasks/${task.id}`);
   });
 
+  it('changes a note\'s text, keeping its id and its place in the list', async () => {
+    const first = (await call('POST', '/notes', { text: 'One' })).json!;
+    const second = (await call('POST', '/notes', { text: 'Two' })).json!;
+
+    assert.deepEqual(await call('PATCH', `/notes/${first.id}`, { text: '  First  ' }), { status: 200, json: { id: first.id, text: 'First' } });
+    assert.deepEqual(await call('GET', '/notes'), { status: 200, json: { notes: [{ id: first.id, text: 'First' }, second] } });
+
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+  });
+
+  it('refuses bad text for a note with 400 and lists the note unchanged', async () => {
+    const note = (await call('POST', '/notes', { text: 'Buy milk' })).json!;
+
+    assert.deepEqual(await call('PATCH', `/notes/${note.id}`, { text: '   ' }), { status: 400, json: { error: 'text must be text' } });
+    assert.deepEqual(await call('PATCH', `/notes/${note.id}`, { text: 7 }), { status: 400, json: { error: 'text must be text' } });
+    assert.deepEqual(await call('PATCH', `/notes/${note.id}`, { text: 'a'.repeat(501) }), { status: 400, json: { error: 'text must be at most 500 characters' } });
+    assert.deepEqual(await call('GET', '/notes'), { status: 200, json: { notes: [note] } });
+
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+  });
+
+  it('answers 404 when asked to change a note that was deleted', async () => {
+    const note = (await call('POST', '/notes', { text: 'Gone' })).json!;
+    assert.equal((await call('DELETE', `/notes/${note.id}`)).status, 204);
+
+    assert.deepEqual(await call('PATCH', `/notes/${note.id}`, { text: 'Back' }), { status: 404, json: { error: 'not found' } });
+    assert.deepEqual(await call('GET', '/notes'), { status: 200, json: { notes: [] } });
+  });
+
   it('answers 404 for a path or method it does not have', async () => {
     assert.deepEqual(await call('PUT', '/notes', { text: 'x' }), { status: 404, json: { error: 'not found' } });
     assert.deepEqual(await call('GET', '/notes/1'), { status: 404, json: { error: 'not found' } });
@@ -110,7 +140,7 @@ describe('the notes module, as the server serves it', () => {
 
 describe('the notes features, served together over one store', () => {
   const store = new NoteStore();
-  const call = startAppWith([addNote(store), listNotes(store), deleteNote(store)]);
+  const call = startAppWith([addNote(store), listNotes(store), deleteNote(store), editNote(store)]);
 
   it('lists the notes it added, their text trimmed, in the order they were added', async () => {
     const first = (await call('POST', '/notes', { text: ' Buy milk ' })).json!;
@@ -135,6 +165,14 @@ describe('the notes features, served together over one store', () => {
     assert.equal((await call('DELETE', `/notes/${second!.id}`)).status, 204);
     assert.deepEqual((await call('GET', '/notes')).json, { notes: [first, third] });
     assert.deepEqual(await call('DELETE', `/notes/${second!.id}`), { status: 404, json: { error: 'not found' } });
+  });
+
+  it('changes a note by the id it was added with, and lists it in its place', async () => {
+    const before = (await call('GET', '/notes')).json!.notes as Record<string, unknown>[];
+    const changed = { id: before[0]!.id, text: 'Buy oat milk' };
+
+    assert.deepEqual(await call('PATCH', `/notes/${changed.id}`, { text: ' Buy oat milk ' }), { status: 200, json: changed });
+    assert.deepEqual((await call('GET', '/notes')).json, { notes: [changed, ...before.slice(1)] });
   });
 
   it('lists none once every note is deleted', async () => {
