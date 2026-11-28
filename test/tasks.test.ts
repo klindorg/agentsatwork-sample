@@ -317,6 +317,36 @@ describe('the task list', () => {
     assert.deepEqual(tasks.all(), [{ id, title: 'Write the spec', done: true }]);
   });
 
+  it('marks every task that is done as not done, and says how many it changed', () => {
+    const tasks = new TaskList();
+    const first = tasks.add('Write the spec');
+    const second = tasks.add('Review it');
+    const third = tasks.add('Ship it');
+    tasks.complete(first.id);
+    tasks.complete(third.id);
+
+    assert.equal(tasks.reopenAll(), 2);
+    assert.deepEqual(tasks.all(), [
+      { id: first.id, title: 'Write the spec', done: false },
+      { id: second.id, title: 'Review it', done: false },
+      { id: third.id, title: 'Ship it', done: false },
+    ]);
+    assert.deepEqual(tasks.count(), { total: 3, done: 0, open: 3, donePercent: 0 });
+  });
+
+  it('reopens nothing when no task is done, or there are none', () => {
+    const tasks = new TaskList();
+    assert.equal(tasks.reopenAll(), 0);
+
+    const { id } = tasks.add('Write the spec');
+    assert.equal(tasks.reopenAll(), 0);
+    assert.deepEqual(tasks.all(), [{ id, title: 'Write the spec', done: false }]);
+
+    tasks.complete(id);
+    assert.equal(tasks.reopenAll(), 1);
+    assert.equal(tasks.reopenAll(), 0);
+  });
+
   it('finds the open task that was added first', () => {
     const tasks = new TaskList();
     assert.equal(tasks.oldestOpen(), undefined);
