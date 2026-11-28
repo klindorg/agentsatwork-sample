@@ -543,6 +543,41 @@ describe('the HTTP API', () => {
     assert.deepEqual(await call('GET', '/tasks/complete-all'), { status: 404, json: { error: 'not found' } });
   });
 
+  it('marks every task that is done as not done, and says how many it changed', async () => {
+    await call('DELETE', '/tasks');
+    const first = (await call('POST', '/tasks', { title: 'Done one' })).json!.id as number;
+    const open = (await call('POST', '/tasks', { title: 'Open already' })).json!.id as number;
+    const third = (await call('POST', '/tasks', { title: 'Done two' })).json!.id as number;
+    await call('POST', `/tasks/${first}/complete`);
+    await call('POST', `/tasks/${third}/complete`);
+
+    assert.deepEqual(await call('POST', '/tasks/reopen-all'), { status: 200, json: { reopened: 2 } });
+    assert.deepEqual((await call('GET', '/tasks')).json, {
+      tasks: [
+        { id: first, title: 'Done one', done: false },
+        { id: open, title: 'Open already', done: false },
+        { id: third, title: 'Done two', done: false },
+      ],
+    });
+
+    await call('DELETE', '/tasks');
+  });
+
+  it('answers reopened 0 when no task is done, or there are none', async () => {
+    await call('DELETE', '/tasks');
+    assert.deepEqual(await call('POST', '/tasks/reopen-all'), { status: 200, json: { reopened: 0 } });
+
+    const id = (await call('POST', '/tasks', { title: 'Open one' })).json!.id as number;
+    assert.deepEqual(await call('POST', '/tasks/reopen-all'), { status: 200, json: { reopened: 0 } });
+    assert.deepEqual((await call('GET', '/tasks')).json, { tasks: [{ id, title: 'Open one', done: false }] });
+
+    await call('DELETE', '/tasks');
+  });
+
+  it('answers 404 for reopen-all with a method other than POST', async () => {
+    assert.deepEqual(await call('GET', '/tasks/reopen-all'), { status: 404, json: { error: 'not found' } });
+  });
+
   it('answers with the open task that was added first, the same as GET /tasks/:id', async () => {
     await call('DELETE', '/tasks');
     const first = (await call('POST', '/tasks', { title: 'Done first' })).json!.id as number;

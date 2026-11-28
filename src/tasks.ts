@@ -123,6 +123,18 @@ export class TaskList {
     return completed;
   }
 
+  /** Mark every task that is done as not done. Returns how many it changed. */
+  reopenAll(): number {
+    let reopened = 0;
+    for (const task of this.tasks.values()) {
+      if (task.done) {
+        task.done = false;
+        reopened++;
+      }
+    }
+    return reopened;
+  }
+
   /** The task that is not done and was added first, or undefined when every task is done or there are none. */
   oldestOpen(): Task | undefined {
     for (const task of this.tasks.values()) {
