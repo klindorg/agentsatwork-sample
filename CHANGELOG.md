@@ -5,6 +5,7 @@ what it changes for someone who uses the API. CI checks that it did.
 
 ## Unreleased
 
+- `POST /tasks/reopen-all` marks every task that is done as not done, and answers 200 with how many it changed, as `reopened`. Tasks that are not done are left as they are and not counted; with no done tasks, or no tasks at all, it answers `{"reopened": 0}`. Every task keeps its id, title, and place in `GET /tasks`. It is the opposite of `POST /tasks/complete-all`.
 - `PATCH /notes/:id` with `{"text": "..."}` changes a note's text and answers 200 with the note. The note keeps its id and its place in `GET /notes`. The text is trimmed and checked as for `POST /notes`, and refused with the same 400 errors when it is empty, not text, or longer than 500 characters; the note is then left as it was. A note that does not exist answers 404 with `not found`, as `DELETE /notes/:id` does. Before, `PATCH /notes/:id` answered 404. (#42)
 - `DELETE /notes` removes every note at once and answers 204 with no body, also when there are no notes. Notes added afterwards get new ids; an id is never given out twice. `DELETE /notes/:id` is unchanged. Before, `DELETE /notes` answered 404. (#40)
 - No change to the API: `.agentsatwork.yml` tells AgentsAtWork how to run only the given test files, and which files are tests, for its proof that a job's tests check its change. (#35)

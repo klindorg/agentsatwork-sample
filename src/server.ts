@@ -29,6 +29,7 @@ function modules(): Handler[] {
  *   GET    /tasks/oldest        the task that is not done and was added first
  *   DELETE /tasks/done          remove every task that is done, and say how many
  *   POST   /tasks/complete-all  mark every task that is not done as done, and say how many
+ *   POST   /tasks/reopen-all    mark every task that is done as not done, and say how many
  *   GET    /tasks/:id           one task
  *   PATCH  /tasks/:id           change a task's title, body {"title": "..."}
  *   POST   /tasks/:id/complete  mark a task done
@@ -71,6 +72,7 @@ async function handle(tasks: TaskList, handlers: Handler[], request: IncomingMes
   }
   if (parts.length === 2 && parts[1] === 'done' && method === 'DELETE') return send(response, 200, { removed: tasks.removeDone() });
   if (parts.length === 2 && parts[1] === 'complete-all' && method === 'POST') return send(response, 200, { completed: tasks.completeAll() });
+  if (parts.length === 2 && parts[1] === 'reopen-all' && method === 'POST') return send(response, 200, { reopened: tasks.reopenAll() });
 
   const id = Number(parts[1]);
   if (!Number.isInteger(id) || id < 1) return send(response, 404, { error: 'not found' });
