@@ -11,7 +11,10 @@ export function editNote(store: NoteStore): Handler {
       return true;
     }
     const text = checkedText((await body(request)).text);
-    send(response, 200, store.changeText(id, text));
+    // The note may have been removed while the body was being read.
+    const note = store.changeText(id, text);
+    if (note === undefined) send(response, 404, { error: 'not found' });
+    else send(response, 200, note);
     return true;
   };
 }

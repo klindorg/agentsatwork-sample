@@ -96,3 +96,21 @@ describe('changing a note', () => {
     assert.deepEqual(store.get(note.id), note);
   });
 });
+
+describe('changing a note that is removed while the body is being read', () => {
+  /** A store where the note goes away between the check and the change, as when DELETE /notes/:id lands while the PATCH body is still arriving. */
+  class RacingStore extends NoteStore {
+    override changeText(id: number, text: string) {
+      this.remove(id);
+      return super.changeText(id, text);
+    }
+  }
+  const store = new RacingStore();
+  const call = startAppWith([editNote(store)]);
+
+  it('answers 404, not 200 with no note', async () => {
+    const note = store.add('Going');
+    assert.deepEqual(await call('PATCH', `/notes/${note.id}`, { text: 'Gone' }), { status: 404, json: { error: 'not found' } });
+    assert.equal(store.get(note.id), undefined);
+  });
+});
