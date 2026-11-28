@@ -36,4 +36,9 @@ export class NoteStore {
   remove(id: number): boolean {
     return this.notes.delete(id);
   }
+
+  /** Remove every note. Ids keep counting up from where they were, so none is given out twice. */
+  removeAll(): void {
+    this.notes.clear();
+  }
 }

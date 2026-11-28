@@ -13,6 +13,7 @@ function modules(): Handler[] {
  *
  *   POST   /notes               add a note, body {"text": "..."}       (src/notes)
  *   GET    /notes               every note, in the order they were added
+ *   DELETE /notes               remove every note
  *   DELETE /notes/:id           remove a note
  *
  *   GET    /health              is the server up

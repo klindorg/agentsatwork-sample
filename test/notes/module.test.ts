@@ -42,6 +42,53 @@ describe('the notes module, as the server serves it', () => {
     await call('DELETE', `/tasks/${task.id}`);
   });
 
+  it('removes every note at once, and lists none after', async () => {
+    await call('POST', '/notes', { text: 'Buy milk' });
+    await call('POST', '/notes', { text: 'Call the bank' });
+    assert.deepEqual(await call('DELETE', '/notes'), { status: 204, json: undefined });
+    assert.deepEqual(await call('GET', '/notes'), { status: 200, json: { notes: [] } });
+  });
+
+  it('answers 204 when asked to remove every note and there are none', async () => {
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    assert.deepEqual(await call('DELETE', '/notes'), { status: 204, json: undefined });
+    assert.deepEqual(await call('GET', '/notes'), { status: 200, json: { notes: [] } });
+  });
+
+  it('stores a note added after every note was removed, as usual', async () => {
+    await call('POST', '/notes', { text: 'Gone soon' });
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+
+    const added = await call('POST', '/notes', { text: '  Kept  ' });
+    assert.equal(added.status, 201);
+    const id = added.json!.id as number;
+    assert.deepEqual(added.json, { id, text: 'Kept' });
+    assert.deepEqual(await call('GET', '/notes'), { status: 200, json: { notes: [{ id, text: 'Kept' }] } });
+
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+  });
+
+  it('still deletes one note by its id next to removing every note', async () => {
+    const first = (await call('POST', '/notes', { text: 'One' })).json!;
+    const second = (await call('POST', '/notes', { text: 'Two' })).json!;
+
+    assert.deepEqual(await call('DELETE', `/notes/${first.id}`), { status: 204, json: undefined });
+    assert.deepEqual((await call('GET', '/notes')).json, { notes: [second] });
+    assert.deepEqual(await call('DELETE', `/notes/${first.id}`), { status: 404, json: { error: 'not found' } });
+
+    assert.equal((await call('DELETE', `/notes/${second.id}`)).status, 204);
+  });
+
+  it('leaves the tasks alone when it removes every note', async () => {
+    const task = (await call('POST', '/tasks', { title: 'Keep me' })).json!;
+    await call('POST', '/notes', { text: 'A note' });
+
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    assert.deepEqual(await call('GET', `/tasks/${task.id}`), { status: 200, json: task });
+
+    await call('DELETE', `/tasks/${task.id}`);
+  });
+
   it('answers 404 for a path or method it does not have', async () => {
     assert.deepEqual(await call('PUT', '/notes', { text: 'x' }), { status: 404, json: { error: 'not found' } });
     assert.deepEqual(await call('GET', '/notes/1'), { status: 404, json: { error: 'not found' } });
