@@ -12,7 +12,8 @@ function modules(): Handler[] {
  * The HTTP API over a task list, and the modules next to it:
  *
  *   POST   /notes               add a note, body {"text": "..."}       (src/notes)
- *   GET    /notes               every note, in the order they were added
+ *   GET    /notes               every note, in the order they were added,
+ *                                and with ?q=... only those whose text contains it, ignoring case
  *   DELETE /notes               remove every note
  *   GET    /notes/:id           one note
  *   PATCH  /notes/:id           change a note's text, body {"text": "..."}
