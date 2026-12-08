@@ -174,6 +174,55 @@ describe('the notes module, as the server serves it', () => {
     await call('DELETE', `/tasks/${task.id}`);
   });
 
+  it('answers a note count of 0 when there are no notes', async () => {
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 0 } });
+  });
+
+  it('counts a note added with POST, and one fewer after it is deleted', async () => {
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    const first = (await call('POST', '/notes', { text: 'One' })).json!;
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 1 } });
+    await call('POST', '/notes', { text: 'Two' });
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 2 } });
+
+    assert.equal((await call('DELETE', `/notes/${first.id}`)).status, 204);
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 1 } });
+
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+  });
+
+  it('does not count a note it refused', async () => {
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    assert.equal((await call('POST', '/notes', { text: '   ' })).status, 400);
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 0 } });
+  });
+
+  it('answers GET /notes/count as a count, and still reads a note by its id', async () => {
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    const note = (await call('POST', '/notes', { text: 'Buy milk' })).json!;
+
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 1 } });
+    assert.deepEqual(await call('GET', `/notes/${note.id}`), { status: 200, json: note });
+
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+  });
+
+  it('counts 0 notes after every note was removed', async () => {
+    await call('POST', '/notes', { text: 'One' });
+    await call('POST', '/notes', { text: 'Two' });
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 0 } });
+  });
+
+  it('counts the notes apart from the tasks', async () => {
+    assert.equal((await call('DELETE', '/notes')).status, 204);
+    const task = (await call('POST', '/tasks', { title: 'A task' })).json!;
+    assert.deepEqual(await call('GET', '/notes/count'), { status: 200, json: { count: 0 } });
+
+    await call('DELETE', `/tasks/${task.id}`);
+  });
+
   it('answers 404 for a path or method it does not have', async () => {
     assert.deepEqual(await call('PUT', '/notes', { text: 'x' }), { status: 404, json: { error: 'not found' } });
     assert.deepEqual(await call('GET', '/notes/abc'), { status: 404, json: { error: 'not found' } });

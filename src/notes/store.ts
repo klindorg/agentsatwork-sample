@@ -32,6 +32,11 @@ export class NoteStore {
     return [...this.notes.values()];
   }
 
+  /** How many notes there are. */
+  count(): number {
+    return this.notes.size;
+  }
+
   /** One note, or undefined when there is no such note. */
   get(id: number): Note | undefined {
     return this.notes.get(id);
