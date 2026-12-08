@@ -32,6 +32,12 @@ export class NoteStore {
     return [...this.notes.values()];
   }
 
+  /** The notes whose text contains `search`, ignoring case, in the order they were added. */
+  matching(search: string): Note[] {
+    const word = search.toLowerCase();
+    return this.all().filter((note) => note.text.toLowerCase().includes(word));
+  }
+
   /** One note, or undefined when there is no such note. */
   get(id: number): Note | undefined {
     return this.notes.get(id);

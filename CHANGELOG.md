@@ -5,6 +5,7 @@ what it changes for someone who uses the API. CI checks that it did.
 
 ## Unreleased
 
+- `GET /notes?q=milk` lists only the notes whose text contains `milk`, ignoring case, in the order they were added; a word no note contains answers `{"notes": []}`. An empty `q` is the same as no `q`, and `GET /notes` without `q` is unchanged: every note.
 - No change to the API: `.agentsatwork.yml` names the auto-merge label `aaw: auto-merge`, since AgentsAtWork's labels now share the short prefix `aaw: `. (#47)
 - `GET /notes/:id` answers 200 with one note, `{"id": n, "text": "..."}`, so a note can be read without listing every note. A note that does not exist, or an id that is not a whole number above zero, answers 404 with `not found`, as `DELETE /notes/:id` does. `GET /notes` is unchanged. Before, `GET /notes/:id` answered 404. (#46)
 - `POST /tasks/reopen-all` marks every task that is done as not done, and answers 200 with how many it changed, as `reopened`. Tasks that are not done are left as they are and not counted; with no done tasks, or no tasks at all, it answers `{"reopened": 0}`. Every task keeps its id, title, and place in `GET /tasks`. It is the opposite of `POST /tasks/complete-all`. (#45)
