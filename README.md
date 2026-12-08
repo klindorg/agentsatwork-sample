@@ -33,6 +33,7 @@ its ids are its own.
 | POST | `/notes` | Adds a note, body `{"text": "..."}`, and answers 201 with it: `{"id": n, "text": "..."}` |
 | GET | `/notes` | Lists every note, in the order they were added: `{"notes": [...]}`. With `?q=milk`, only the notes whose text contains `milk`, ignoring case; an empty `q` is the same as none |
 | DELETE | `/notes` | Removes every note and answers 204, also when there are none |
+| GET | `/notes/count` | Says how many notes there are, without listing them: `{"count": n}`, and `{"count": 0}` when there are none |
 | GET | `/notes/:id` | Answers 200 with one note, `{"id": n, "text": "..."}`, or 404 with `{"error": "not found"}` when there is no such note |
 | PATCH | `/notes/:id` | Changes a note's text, body `{"text": "..."}`, and answers 200 with the note, keeping its id and its place in the list, or 404 with `{"error": "not found"}` when there is no such note |
 | DELETE | `/notes/:id` | Removes a note and answers 204, or 404 with `{"error": "not found"}` when there is no such note |

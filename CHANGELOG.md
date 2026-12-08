@@ -5,6 +5,7 @@ what it changes for someone who uses the API. CI checks that it did.
 
 ## Unreleased
 
+- `GET /notes/count` answers 200 with how many notes there are, `{"count": n}`, so they can be counted without listing them all. With no notes it answers `{"count": 0}`. Adding a note raises the count, and deleting one, or every note, lowers it. `GET /notes/:id` is unchanged for every id. Before, `GET /notes/count` answered 404. (#49)
 - `GET /notes?q=milk` lists only the notes whose text contains `milk`, ignoring case, in the order they were added; a word no note contains answers `{"notes": []}`. An empty `q` is the same as no `q`, and `GET /notes` without `q` is unchanged: every note. (#48)
 - No change to the API: `.agentsatwork.yml` names the auto-merge label `aaw: auto-merge`, since AgentsAtWork's labels now share the short prefix `aaw: `. (#47)
 - `GET /notes/:id` answers 200 with one note, `{"id": n, "text": "..."}`, so a note can be read without listing every note. A note that does not exist, or an id that is not a whole number above zero, answers 404 with `not found`, as `DELETE /notes/:id` does. `GET /notes` is unchanged. Before, `GET /notes/:id` answered 404. (#46)

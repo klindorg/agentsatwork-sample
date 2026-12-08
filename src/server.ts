@@ -15,6 +15,7 @@ function modules(): Handler[] {
  *   GET    /notes               every note, in the order they were added,
  *                                and with ?q=... only those whose text contains it, ignoring case
  *   DELETE /notes               remove every note
+ *   GET    /notes/count         how many notes there are
  *   GET    /notes/:id           one note
  *   PATCH  /notes/:id           change a note's text, body {"text": "..."}
  *   DELETE /notes/:id           remove a note

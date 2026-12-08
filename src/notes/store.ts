@@ -32,6 +32,11 @@ export class NoteStore {
     return [...this.notes.values()];
   }
 
+  /** How many notes there are. */
+  count(): number {
+    return this.notes.size;
+  }
+
   /** The notes whose text contains `search`, ignoring case, in the order they were added. */
   matching(search: string): Note[] {
     const word = search.toLowerCase();
